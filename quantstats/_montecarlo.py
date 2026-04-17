@@ -76,18 +76,7 @@ class MonteCarloResult:
         dict
             Dictionary containing min, max, mean, median, std of terminal values
         """
-        terminal = self.data.iloc[-1]
-        return {
-            "min": terminal.min(),
-            "max": terminal.max(),
-            "mean": terminal.mean(),
-            "median": terminal.median(),
-            "std": terminal.std(),
-            "percentile_5": terminal.quantile(0.05),
-            "percentile_25": terminal.quantile(0.25),
-            "percentile_75": terminal.quantile(0.75),
-            "percentile_95": terminal.quantile(0.95),
-        }
+        pass
 
     @property
     def maxdd(self) -> Dict[str, float]:
@@ -99,28 +88,7 @@ class MonteCarloResult:
         dict
             Dictionary containing min, max, mean, median of max drawdowns
         """
-        if self._maxdd_cache is None:
-            # Calculate max drawdown for each simulation path
-            maxdd_values = []
-            for col in self.data.columns:
-                path = self.data[col]
-                # Calculate drawdown from cumulative returns
-                cumulative = path + 1  # Convert to growth factor
-                running_max = cumulative.cummax()
-                drawdown = (cumulative - running_max) / running_max
-                maxdd_values.append(drawdown.min())
-            object.__setattr__(self, "_maxdd_cache", pd.Series(maxdd_values))
-
-        dd = self._maxdd_cache
-        return {
-            "min": dd.min(),  # Worst (most negative) drawdown
-            "max": dd.max(),  # Best (least negative) drawdown
-            "mean": dd.mean(),
-            "median": dd.median(),
-            "std": dd.std(),
-            "percentile_5": dd.quantile(0.05),
-            "percentile_95": dd.quantile(0.95),
-        }
+        pass
 
     @property
     def bust_probability(self) -> Optional[float]:
@@ -132,16 +100,7 @@ class MonteCarloResult:
         float or None
             Probability of bust if threshold was set, None otherwise
         """
-        if self.bust_threshold is None:
-            return None
-
-        if self._maxdd_cache is None:
-            # Trigger maxdd calculation
-            _ = self.maxdd
-
-        # Count simulations where max drawdown exceeds bust threshold
-        bust_count = (self._maxdd_cache <= self.bust_threshold).sum()
-        return bust_count / len(self._maxdd_cache)
+        pass
 
     @property
     def goal_probability(self) -> Optional[float]:
@@ -153,12 +112,7 @@ class MonteCarloResult:
         float or None
             Probability of reaching goal if threshold was set, None otherwise
         """
-        if self.goal_threshold is None:
-            return None
-
-        terminal = self.data.iloc[-1]
-        goal_count = (terminal >= self.goal_threshold).sum()
-        return goal_count / len(terminal)
+        pass
 
     def percentile(self, p: float) -> pd.Series:
         """
@@ -174,7 +128,7 @@ class MonteCarloResult:
         pd.Series
             The p-th percentile path
         """
-        return self.data.quantile(p / 100, axis=1)
+        pass
 
     def confidence_band(
         self, level: float = 0.95
@@ -192,10 +146,7 @@ class MonteCarloResult:
         tuple
             (lower_bound, upper_bound) as pd.Series
         """
-        alpha = (1 - level) / 2
-        lower = self.data.quantile(alpha, axis=1)
-        upper = self.data.quantile(1 - alpha, axis=1)
-        return lower, upper
+        pass
 
     def plot(self, **kwargs) -> Any:
         """
@@ -211,10 +162,7 @@ class MonteCarloResult:
         matplotlib.figure.Figure
             The generated figure
         """
-        # Import here to avoid circular imports
-        from . import plots
-
-        return plots.montecarlo(self, **kwargs)
+        pass
 
 
 def run_montecarlo(
@@ -257,40 +205,4 @@ def run_montecarlo(
     >>> print(mc.stats)
     >>> print(f"Bust probability: {mc.bust_probability:.1%}")
     """
-    # Initialize random number generator
-    rng = np.random.default_rng(seed)
-
-    # Get returns as numpy array for efficiency
-    returns_array = returns.dropna().values
-    n_periods = len(returns_array)
-
-    # Pre-allocate simulation array
-    sim_returns = np.empty((n_periods, sims))
-
-    # First column is original (unshuffled) returns
-    sim_returns[:, 0] = returns_array
-
-    # Generate shuffled paths
-    for i in range(1, sims):
-        sim_returns[:, i] = rng.permutation(returns_array)
-
-    # Calculate cumulative returns for all paths
-    # Using (1 + r).cumprod() - 1 formula
-    cumulative = np.cumprod(1 + sim_returns, axis=0) - 1
-
-    # Create DataFrame with simulation results
-    sim_df = pd.DataFrame(
-        cumulative,
-        index=range(n_periods),
-        columns=[f"sim_{i}" for i in range(sims)],
-    )
-
-    # Original cumulative returns
-    original = pd.Series(cumulative[:, 0], index=range(n_periods), name="original")
-
-    return MonteCarloResult(
-        data=sim_df,
-        original=original,
-        bust_threshold=bust,
-        goal_threshold=goal,
-    )
+    pass

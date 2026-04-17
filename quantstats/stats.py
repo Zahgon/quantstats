@@ -68,10 +68,7 @@ def pct_rank(prices: _pd.Series, window: int = 60) -> _pd.Series:
         >>> ranks = pct_rank(prices, window=3)
         >>> print(ranks)
     """
-    # Create rolling window shifts and transpose for ranking
-    rank = _utils.multi_shift(prices, window).T.rank(pct=True).T
-    # Extract first column and convert to percentage scale
-    return rank.iloc[:, 0] * 100.0
+    pass
 
 
 def compsum(returns: Returns) -> Returns:
@@ -92,8 +89,7 @@ def compsum(returns: Returns) -> Returns:
         >>> cumulative = compsum(returns)
         >>> print(cumulative)
     """
-    # Add 1 to convert returns to growth factors, then cumulative product
-    return returns.add(1).cumprod(axis=0) - 1
+    pass
 
 
 def comp(returns: Returns) -> _pd.Series | float:
@@ -114,8 +110,7 @@ def comp(returns: Returns) -> _pd.Series | float:
         >>> total_return = comp(returns)
         >>> print(total_return)
     """
-    # Convert returns to growth factors, take product, subtract 1
-    return returns.add(1).prod(axis=0) - 1
+    pass
 
 
 def distribution(
@@ -144,55 +139,7 @@ def distribution(
         >>> dist = distribution(returns)
         >>> print(dist['Daily']['values'])
     """
-    def get_outliers(data):
-        """
-        Identify outliers using the IQR method.
-
-        Uses 1.5 * IQR rule: values beyond Q1 - 1.5*IQR or Q3 + 1.5*IQR
-        are considered outliers.
-        """
-        # https://datascience.stackexchange.com/a/57199
-        Q1 = data.quantile(0.25)  # First quartile
-        Q3 = data.quantile(0.75)  # Third quartile
-        IQR = Q3 - Q1  # Interquartile range
-
-        # Create filter for non-outlier values
-        filtered = (data >= Q1 - 1.5 * IQR) & (data <= Q3 + 1.5 * IQR)
-
-        return {
-            "values": data.loc[filtered].tolist(),
-            "outliers": data.loc[~filtered].tolist(),
-        }
-
-    # Handle DataFrame input by selecting appropriate column
-    if isinstance(returns, _pd.DataFrame):
-        warn(
-            "Pandas DataFrame was passed (Series expected). "
-            "Only first column will be used."
-        )
-        returns = returns.copy()
-        returns.columns = map(str.lower, returns.columns)
-        if len(returns.columns) > 1 and "close" in returns.columns:
-            returns = returns["close"]
-        else:
-            returns = returns[returns.columns[0]]
-
-    # Choose aggregation function based on compounded parameter
-    apply_fnc = comp if compounded else _np.sum
-    daily = returns.dropna()
-
-    # Prepare returns if requested
-    if prepare_returns:
-        daily = _utils._prepare_returns(daily)
-
-    # Calculate distributions for different time periods
-    return {
-        "Daily": get_outliers(daily),
-        "Weekly": get_outliers(daily.resample("W-MON").apply(apply_fnc)),
-        "Monthly": get_outliers(daily.resample("ME").apply(apply_fnc)),
-        "Quarterly": get_outliers(daily.resample("QE").apply(apply_fnc)),
-        "Yearly": get_outliers(daily.resample("YE").apply(apply_fnc)),
-    }
+    pass
 
 
 def expected_return(
@@ -222,14 +169,7 @@ def expected_return(
         >>> expected = expected_return(returns)
         >>> print(f"Expected return: {expected:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns if period specified
-    returns = _utils.aggregate_returns(returns, aggregate, compounded)
-
-    # Calculate geometric mean: (product of (1 + returns))^(1/n) - 1
-    return _np.prod(1 + returns, axis=0) ** (1 / len(returns)) - 1
+    pass
 
 
 def geometric_mean(
@@ -250,7 +190,7 @@ def geometric_mean(
     Returns:
         float: Geometric mean of returns
     """
-    return expected_return(returns, aggregate, compounded)
+    pass
 
 
 def ghpr(
@@ -272,7 +212,7 @@ def ghpr(
     Returns:
         float: Geometric holding period return
     """
-    return expected_return(returns, aggregate, compounded)
+    pass
 
 
 def outliers(returns: Returns, quantile: float = 0.95) -> Returns:
@@ -294,8 +234,7 @@ def outliers(returns: Returns, quantile: float = 0.95) -> Returns:
         >>> outlier_returns = outliers(returns, quantile=0.90)
         >>> print(outlier_returns)
     """
-    # Filter returns above the specified quantile and remove NaN values
-    return returns[returns > returns.quantile(quantile)].dropna(how="all")
+    pass
 
 
 def remove_outliers(returns: Returns, quantile: float = 0.95) -> Returns:
@@ -317,8 +256,7 @@ def remove_outliers(returns: Returns, quantile: float = 0.95) -> Returns:
         >>> filtered = remove_outliers(returns, quantile=0.90)
         >>> print(filtered)
     """
-    # Keep only returns below the specified quantile threshold
-    return returns[returns < returns.quantile(quantile)]
+    pass
 
 
 def best(
@@ -347,11 +285,7 @@ def best(
         >>> best_return = best(returns)
         >>> print(f"Best return: {best_return:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns and find maximum
-    return _utils.aggregate_returns(returns, aggregate, compounded).max()
+    pass
 
 
 def worst(
@@ -380,11 +314,7 @@ def worst(
         >>> worst_return = worst(returns)
         >>> print(f"Worst return: {worst_return:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns and find minimum
-    return _utils.aggregate_returns(returns, aggregate, compounded).min()
+    pass
 
 
 def consecutive_wins(
@@ -413,14 +343,7 @@ def consecutive_wins(
         >>> max_wins = consecutive_wins(returns)
         >>> print(f"Max consecutive wins: {max_wins}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns and convert to boolean (positive = True)
-    returns = _utils.aggregate_returns(returns, aggregate, compounded) > 0
-
-    # Count consecutive True values and return maximum
-    return _utils._count_consecutive(returns).max()
+    pass
 
 
 def consecutive_losses(
@@ -449,14 +372,7 @@ def consecutive_losses(
         >>> max_losses = consecutive_losses(returns)
         >>> print(f"Max consecutive losses: {max_losses}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns and convert to boolean (negative = True)
-    returns = _utils.aggregate_returns(returns, aggregate, compounded) < 0
-
-    # Count consecutive True values and return maximum
-    return _utils._count_consecutive(returns).max()
+    pass
 
 
 def exposure(
@@ -481,29 +397,7 @@ def exposure(
         >>> exp = exposure(returns)
         >>> print(f"Market exposure: {exp:.2%}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    def _exposure(ret):
-        """
-        Calculate exposure for a single return series.
-
-        Counts non-NaN, non-zero returns and divides by total periods.
-        Rounds up to nearest percent to avoid zero exposure from rounding.
-        """
-        # Count non-NaN and non-zero returns
-        ex = len(ret[(~_np.isnan(ret)) & (ret != 0)]) / len(ret)
-        # Round up to nearest percent
-        return _ceil(ex * 100) / 100
-
-    # Handle DataFrame input by calculating exposure for each column
-    if isinstance(returns, _pd.DataFrame):
-        _df = {}
-        for col in returns.columns:
-            _df[col] = _exposure(returns[col])
-        return _pd.Series(_df)
-
-    return _exposure(returns)
+    pass
 
 
 def win_rate(
@@ -532,41 +426,7 @@ def win_rate(
         >>> wr = win_rate(returns)
         >>> print(f"Win rate: {wr:.2%}")
     """
-    def _win_rate(series):
-        """
-        Calculate win rate for a single return series.
-
-        Handles edge cases like no non-zero returns and provides
-        error handling for calculation issues.
-        """
-        try:
-            # Filter out zero returns (periods with no trading)
-            non_zero_returns = series[series != 0]
-            if len(non_zero_returns) == 0:
-                warn("No non-zero returns found for win rate calculation, returning 0.0")
-                return 0.0
-
-            # Calculate ratio of positive returns to non-zero returns
-            return len(series[series > 0]) / len(non_zero_returns)
-        except (ValueError, TypeError) as e:
-            warn(f"Error calculating win rate: {e}, returning 0.0")
-            return 0.0
-
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns if period specified
-    if aggregate:
-        returns = _utils.aggregate_returns(returns, aggregate, compounded)
-
-    # Handle DataFrame input by calculating win rate for each column
-    if isinstance(returns, _pd.DataFrame):
-        _df = {}
-        for col in returns.columns:
-            _df[col] = _win_rate(returns[col])
-        return _pd.Series(_df)
-
-    return _win_rate(returns)
+    pass
 
 
 def avg_return(
@@ -595,15 +455,7 @@ def avg_return(
         >>> avg_ret = avg_return(returns)
         >>> print(f"Average return: {avg_ret:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns if period specified
-    if aggregate:
-        returns = _utils.aggregate_returns(returns, aggregate, compounded)
-
-    # Calculate mean of non-zero returns
-    return returns[returns != 0].dropna().mean()
+    pass
 
 
 def avg_win(
@@ -632,15 +484,7 @@ def avg_win(
         >>> avg_win_ret = avg_win(returns)
         >>> print(f"Average win: {avg_win_ret:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns if period specified
-    if aggregate:
-        returns = _utils.aggregate_returns(returns, aggregate, compounded)
-
-    # Calculate mean of positive returns only
-    return returns[returns > 0].dropna().mean()
+    pass
 
 
 def avg_loss(
@@ -669,15 +513,7 @@ def avg_loss(
         >>> avg_loss_ret = avg_loss(returns)
         >>> print(f"Average loss: {avg_loss_ret:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Aggregate returns if period specified
-    if aggregate:
-        returns = _utils.aggregate_returns(returns, aggregate, compounded)
-
-    # Calculate mean of negative returns only
-    return returns[returns < 0].dropna().mean()
+    pass
 
 
 def volatility(
@@ -707,19 +543,7 @@ def volatility(
         >>> vol = volatility(returns)
         >>> print(f"Annualized volatility: {vol:.4f}")
     """
-    validate_input(returns)
-
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate standard deviation of returns
-    std = returns.std()
-
-    # Annualize by multiplying by square root of periods per year
-    if annualize:
-        return std * _np.sqrt(periods)
-
-    return std
+    pass
 
 
 def rolling_volatility(
@@ -748,11 +572,7 @@ def rolling_volatility(
         >>> rolling_vol = rolling_volatility(returns, rolling_period=3)
         >>> print(rolling_vol)
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns, rolling_period)
-
-    # Calculate rolling standard deviation and annualize
-    return returns.rolling(rolling_period).std() * _np.sqrt(periods_per_year)
+    pass
 
 
 def implied_volatility(
@@ -779,15 +599,7 @@ def implied_volatility(
         >>> impl_vol = implied_volatility(returns)
         >>> print(f"Implied volatility: {impl_vol:.4f}")
     """
-    # Convert to log returns for continuous compounding
-    logret = _utils.log_returns(returns)
-
-    if annualize:
-        # Calculate rolling volatility and annualize
-        return logret.rolling(periods).std() * _np.sqrt(periods)
-
-    # Return simple standard deviation
-    return logret.std()
+    pass
 
 
 def autocorr_penalty(
@@ -813,26 +625,7 @@ def autocorr_penalty(
         >>> penalty = autocorr_penalty(returns)
         >>> print(f"Autocorrelation penalty: {penalty:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Handle DataFrame input by selecting first column
-    if isinstance(returns, _pd.DataFrame):
-        returns = returns[returns.columns[0]]
-
-    # returns.to_csv('/Users/ran/Desktop/test.csv')
-    num = len(returns)
-
-    # Calculate autocorrelation coefficient between consecutive returns
-    coef = _np.abs(_np.corrcoef(returns[:-1], returns[1:])[0, 1])
-
-    # Vectorized calculation instead of list comprehension
-    x = _np.arange(1, num)
-    # Calculate weighted correlation effects over time
-    corr = ((num - x) / num) * (coef**x)
-
-    # Return penalty factor (square root of 1 + 2 * sum of correlations)
-    return _np.sqrt(1 + 2 * _np.sum(corr))
+    pass
 
 
 # ======= METRICS =======
@@ -870,32 +663,7 @@ def sharpe(
         >>> sharpe_ratio = sharpe(returns, rf=0.02)
         >>> print(f"Sharpe ratio: {sharpe_ratio:.4f}")
     """
-    validate_input(returns)
-
-    # Validate parameters for risk-free rate handling
-    if rf != 0 and periods is None:
-        raise ValueError("periods parameter is required when risk-free rate (rf) is non-zero. "
-                         "This is needed to properly annualize the risk-free rate.")
-
-    # Prepare returns (subtract risk-free rate if applicable)
-    returns = _utils._prepare_returns(returns, rf, periods)
-
-    # Calculate standard deviation as denominator
-    divisor = returns.std(ddof=1)
-
-    # Apply autocorrelation penalty if smart mode enabled
-    if smart:
-        # penalize sharpe with auto correlation
-        divisor = divisor * autocorr_penalty(returns)
-
-    # Calculate base Sharpe ratio
-    res = returns.mean() / divisor
-
-    # Annualize if requested
-    if annualize:
-        return res * _np.sqrt(1 if periods is None else periods)
-
-    return res
+    pass
 
 
 def smart_sharpe(
@@ -925,7 +693,7 @@ def smart_sharpe(
         >>> smart_sharpe_ratio = smart_sharpe(returns)
         >>> print(f"Smart Sharpe ratio: {smart_sharpe_ratio:.4f}")
     """
-    return sharpe(returns, rf, periods, annualize, True)
+    pass
 
 
 def rolling_sharpe(
@@ -962,21 +730,7 @@ def rolling_sharpe(
         >>> rolling_sharpe_ratio = rolling_sharpe(returns, rolling_period=3)
         >>> print(rolling_sharpe_ratio)
     """
-    # Validate parameters for risk-free rate handling
-    if rf != 0 and rolling_period is None:
-        raise Exception("Must provide periods if rf != 0")
-
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns, rf, rolling_period)
-
-    # Calculate rolling mean and standard deviation
-    res = returns.rolling(rolling_period).mean() / returns.rolling(rolling_period).std()
-
-    # Annualize if requested
-    if annualize:
-        res = res * _np.sqrt(1 if periods_per_year is None else periods_per_year)
-
-    return res
+    pass
 
 
 def sortino(
@@ -1015,39 +769,7 @@ def sortino(
         Calculation is based on this paper by Red Rock Capital:
         http://www.redrockcapital.com/Sortino__A__Sharper__Ratio_Red_Rock_Capital.pdf
     """
-    validate_input(returns)
-
-    # Validate parameters for risk-free rate handling
-    if rf != 0 and periods is None:
-        raise ValueError("periods parameter is required when risk-free rate (rf) is non-zero. "
-                         "This is needed to properly annualize the risk-free rate.")
-
-    # Prepare returns (subtract risk-free rate if applicable)
-    returns = _utils._prepare_returns(returns, rf, periods)
-
-    # Calculate downside deviation (only negative returns)
-    downside = _np.sqrt((returns[returns < 0] ** 2).sum() / len(returns))
-
-    # Apply autocorrelation penalty if smart mode enabled
-    if smart:
-        # penalize sortino with auto correlation
-        downside = downside * autocorr_penalty(returns)
-
-    # Calculate base Sortino ratio
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(downside, _pd.Series):
-        res = returns.mean() / downside.replace(0, _np.nan)
-    else:
-        if downside == 0:
-            res = _np.nan
-        else:
-            res = returns.mean() / downside
-
-    # Annualize if requested
-    if annualize:
-        return res * _np.sqrt(1 if periods is None else periods)
-
-    return res
+    pass
 
 
 def smart_sortino(
@@ -1077,7 +799,7 @@ def smart_sortino(
         >>> smart_sortino_ratio = smart_sortino(returns)
         >>> print(f"Smart Sortino ratio: {smart_sortino_ratio:.4f}")
     """
-    return sortino(returns, rf, periods, annualize, True)
+    pass
 
 
 def rolling_sortino(
@@ -1113,37 +835,7 @@ def rolling_sortino(
         >>> rolling_sortino_ratio = rolling_sortino(returns, rolling_period=3)
         >>> print(rolling_sortino_ratio)
     """
-    # Validate parameters for risk-free rate handling
-    if rf != 0 and rolling_period is None:
-        raise Exception("Must provide periods if rf != 0")
-
-    if kwargs.get("prepare_returns", True):
-        returns = _utils._prepare_returns(returns, rf, rolling_period)
-
-    # Optimized downside calculation using vectorized operations
-    def calc_downside(x):
-        """
-        Calculate downside variance more efficiently.
-
-        This function computes the sum of squared negative returns,
-        which is used to calculate downside deviation.
-        """
-        negative_returns = x[x < 0]
-        return (negative_returns**2).sum() if len(negative_returns) > 0 else 0
-
-    # Calculate rolling downside deviation
-    downside = (
-        returns.rolling(rolling_period).apply(calc_downside, raw=True) / rolling_period
-    )
-
-    # Calculate rolling Sortino ratio
-    res = returns.rolling(rolling_period).mean() / _np.sqrt(downside)
-
-    # Annualize if requested
-    if annualize:
-        res = res * _np.sqrt(1 if periods_per_year is None else periods_per_year)
-
-    return res
+    pass
 
 
 def adjusted_sortino(
@@ -1178,11 +870,7 @@ def adjusted_sortino(
     Note:
         See here for more info: https://archive.is/wip/2rwFW
     """
-    # Calculate standard Sortino ratio
-    data = sortino(returns, rf, periods=periods, annualize=annualize, smart=smart)
-
-    # Apply Schwager's adjustment factor
-    return data / _sqrt(2)
+    pass
 
 
 def probabilistic_ratio(
@@ -1219,40 +907,7 @@ def probabilistic_ratio(
         >>> prob_ratio = probabilistic_ratio(returns, base="sharpe")
         >>> print(f"Probabilistic Sharpe ratio: {prob_ratio:.4f}")
     """
-    # Calculate the base ratio depending on the selected metric
-    if base.lower() == "sharpe":
-        base = sharpe(series, periods=periods, annualize=False, smart=smart)
-    elif base.lower() == "sortino":
-        base = sortino(series, periods=periods, annualize=False, smart=smart)
-    elif base.lower() == "adjusted_sortino":
-        base = adjusted_sortino(series, periods=periods, annualize=False, smart=smart)
-    else:
-        raise ValueError(
-            f"Invalid metric '{base}'. Must be one of: 'sharpe', 'sortino', or 'adjusted_sortino'"
-        )
-
-    # Calculate higher moments for adjustment
-    skew_no = skew(series, prepare_returns=False)
-    kurtosis_no = kurtosis(series, prepare_returns=False)
-
-    n = len(series)
-
-    # Calculate standard error of the ratio incorporating higher moments
-    # Formula accounts for skewness and kurtosis effects on ratio distribution
-    sigma_sr = _np.sqrt(
-        (1 + (0.5 * base**2) - (skew_no * base) + (((kurtosis_no - 3) / 4) * base**2))
-        / (n - 1)
-    )
-
-    # Calculate standardized ratio and convert to probability
-    ratio = (base - rf) / sigma_sr
-    psr = _norm.cdf(ratio)
-
-    # Annualize if requested
-    if annualize:
-        return psr * (252**0.5)
-
-    return psr
+    pass
 
 
 def probabilistic_sharpe_ratio(
@@ -1284,9 +939,7 @@ def probabilistic_sharpe_ratio(
         >>> psr = probabilistic_sharpe_ratio(returns)
         >>> print(f"Probabilistic Sharpe ratio: {psr:.4f}")
     """
-    return probabilistic_ratio(
-        series, rf, base="sharpe", periods=periods, annualize=annualize, smart=smart
-    )
+    pass
 
 
 def probabilistic_sortino_ratio(
@@ -1313,9 +966,7 @@ def probabilistic_sortino_ratio(
         >>> psr = probabilistic_sortino_ratio(returns)
         >>> print(f"Probabilistic Sortino ratio: {psr:.4f}")
     """
-    return probabilistic_ratio(
-        series, rf, base="sortino", periods=periods, annualize=annualize, smart=smart
-    )
+    pass
 
 
 def probabilistic_adjusted_sortino_ratio(
@@ -1342,14 +993,7 @@ def probabilistic_adjusted_sortino_ratio(
         >>> psr = probabilistic_adjusted_sortino_ratio(returns)
         >>> print(f"Probabilistic adjusted Sortino ratio: {psr:.4f}")
     """
-    return probabilistic_ratio(
-        series,
-        rf,
-        base="adjusted_sortino",
-        periods=periods,
-        annualize=annualize,
-        smart=smart,
-    )
+    pass
 
 
 def treynor_ratio(returns, benchmark, periods=252.0, rf=0.0):
@@ -1375,20 +1019,7 @@ def treynor_ratio(returns, benchmark, periods=252.0, rf=0.0):
         >>> treynor = treynor_ratio(returns, benchmark)
         >>> print(f"Treynor ratio: {treynor:.4f}")
     """
-    # Handle DataFrame input by selecting first column
-    if isinstance(returns, _pd.DataFrame):
-        returns = returns[returns.columns[0]]
-
-    # Calculate beta from the Greeks (alpha, beta analysis)
-    beta = greeks(returns, benchmark, periods=periods).to_dict().get("beta", 0)
-
-    # Prevent division by zero
-    if beta == 0:
-        warn("Beta is zero, cannot calculate Treynor ratio, returning 0")
-        return 0
-
-    # Calculate excess return over risk-free rate divided by beta
-    return (comp(returns) - rf) / beta
+    pass
 
 
 def omega(
@@ -1421,46 +1052,7 @@ def omega(
     Note:
         See https://en.wikipedia.org/wiki/Omega_ratio for more details.
     """
-    validate_input(returns)
-
-    # Validate minimum data requirements
-    if len(returns) < 2:
-        warn("Insufficient data for omega ratio calculation (need at least 2 returns), returning NaN")
-        return _np.nan
-
-    # Validate required return parameter
-    if required_return <= -1:
-        warn(f"Invalid required_return ({required_return}) for omega ratio, must be > -1, returning NaN")
-        return _np.nan
-
-    # Prepare returns (subtract risk-free rate if applicable)
-    returns = _utils._prepare_returns(returns, rf, periods)
-
-    # Convert annualized required return to per-period if needed
-    if periods == 1:
-        return_threshold = required_return
-    else:
-        return_threshold = (1 + required_return) ** (1.0 / periods) - 1
-
-    # Calculate deviations from threshold
-    returns_less_thresh = returns - return_threshold
-
-    # Sum of positive deviations (gains above threshold)
-    numer = returns_less_thresh[returns_less_thresh > 0.0].sum()
-
-    # Sum of negative deviations (losses below threshold)
-    denom = -1.0 * returns_less_thresh[returns_less_thresh < 0.0].sum()
-
-    # Handle both Series and scalar cases
-    if isinstance(denom, _pd.Series):
-        result = numer / denom
-        # Return NaN where denominator is zero
-        result = result.where(denom > 0.0, _np.nan)
-        return result
-    else:
-        if denom > 0.0:
-            return numer / denom
-        return _np.nan
+    pass
 
 
 def gain_to_pain_ratio(returns, rf=0, resolution="D"):
@@ -1487,21 +1079,7 @@ def gain_to_pain_ratio(returns, rf=0, resolution="D"):
     Note:
         See here for more info: https://archive.is/wip/2rwFW
     """
-    # Prepare returns and resample to specified frequency
-    returns = _utils._prepare_returns(returns, rf).resample(resolution).sum()
-
-    # Calculate absolute sum of negative returns (pain)
-    downside = abs(returns[returns < 0].sum())
-
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(downside, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return returns.sum() / downside.replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if downside == 0:
-            return _np.nan
-        return returns.sum() / downside
+    pass
 
 
 def cagr(
@@ -1531,31 +1109,7 @@ def cagr(
         >>> cagr_value = cagr(returns)
         >>> print(f"CAGR: {cagr_value:.4f}")
     """
-    validate_input(returns)
-
-    # Prepare returns (subtract risk-free rate if applicable)
-    total = _utils._prepare_returns(returns, rf)
-
-    # Calculate total return
-    if compounded:
-        total = comp(total)
-    else:
-        total = _np.sum(total, axis=0)
-
-    # Calculate time period in years using trading periods
-    # This is consistent with how Sharpe, Sortino, and other metrics
-    # handle annualization in quantstats
-    years = len(returns) / periods
-
-    # Calculate CAGR using geometric mean formula
-    res = abs(total + 1.0) ** (1.0 / years) - 1
-
-    # Handle DataFrame input
-    if isinstance(returns, _pd.DataFrame):
-        res = _pd.Series(res)
-        res.index = returns.columns
-
-    return res
+    pass
 
 
 def rar(returns, rf=0.0):
@@ -1578,11 +1132,7 @@ def rar(returns, rf=0.0):
         >>> rar_value = rar(returns)
         >>> print(f"Risk-adjusted return: {rar_value:.4f}")
     """
-    # Prepare returns (subtract risk-free rate if applicable)
-    returns = _utils._prepare_returns(returns, rf)
-
-    # Calculate CAGR and divide by exposure time
-    return cagr(returns) / exposure(returns)
+    pass
 
 
 def skew(returns, prepare_returns=True):
@@ -1605,11 +1155,7 @@ def skew(returns, prepare_returns=True):
         >>> skewness = skew(returns)
         >>> print(f"Skewness: {skewness:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate skewness using pandas built-in method
-    return returns.skew()
+    pass
 
 
 def kurtosis(returns, prepare_returns=True):
@@ -1632,11 +1178,7 @@ def kurtosis(returns, prepare_returns=True):
         >>> kurt = kurtosis(returns)
         >>> print(f"Kurtosis: {kurt:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate kurtosis using pandas built-in method (excess kurtosis)
-    return returns.kurtosis()
+    pass
 
 
 def calmar(
@@ -1664,17 +1206,7 @@ def calmar(
         >>> calmar_ratio = calmar(returns)
         >>> print(f"Calmar ratio: {calmar_ratio:.4f}")
     """
-    validate_input(returns)
-
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate CAGR and maximum drawdown
-    cagr_ratio = cagr(returns, periods=periods)
-    max_dd = max_drawdown(returns)
-
-    # Return ratio of CAGR to absolute maximum drawdown
-    return cagr_ratio / abs(max_dd)
+    pass
 
 
 def ulcer_index(returns):
@@ -1696,11 +1228,7 @@ def ulcer_index(returns):
         >>> ulcer = ulcer_index(returns)
         >>> print(f"Ulcer Index: {ulcer:.4f}")
     """
-    # Convert returns to drawdown series
-    dd = to_drawdown_series(returns)
-
-    # Calculate root mean square of drawdowns
-    return _np.sqrt(_np.divide((dd**2).sum(), returns.shape[0] - 1))
+    pass
 
 
 def ulcer_performance_index(returns, rf=0):
@@ -1723,18 +1251,7 @@ def ulcer_performance_index(returns, rf=0):
         >>> upi_value = ulcer_performance_index(returns)
         >>> print(f"Ulcer Performance Index: {upi_value:.4f}")
     """
-    # Calculate excess return divided by Ulcer Index
-    ulcer = ulcer_index(returns)
-    
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(ulcer, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return (comp(returns) - rf) / ulcer.replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if ulcer == 0:
-            return _np.nan
-        return (comp(returns) - rf) / ulcer
+    pass
 
 
 def upi(returns, rf=0):
@@ -1751,7 +1268,7 @@ def upi(returns, rf=0):
     Returns:
         float: Ulcer Performance Index
     """
-    return ulcer_performance_index(returns, rf)
+    pass
 
 
 def serenity_index(returns, rf=0):
@@ -1778,38 +1295,7 @@ def serenity_index(returns, rf=0):
         Based on KeyQuant whitepaper:
         https://www.keyquant.com/Download/GetFile?Filename=%5CPublications%5CKeyQuant_WhitePaper_APT_Part1.pdf
     """
-    # Convert returns to drawdown series
-    dd = to_drawdown_series(returns)
-
-    # Calculate pitfall measure using conditional value at risk of drawdowns
-    std_returns = returns.std()
-    
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(std_returns, _pd.Series):
-        # DataFrame input - element-wise operations
-        pitfall = -cvar(dd) / std_returns.replace(0, _np.nan)
-        denominator = ulcer_index(returns) * pitfall
-        return (returns.sum() - rf) / denominator.replace(0, _np.nan)
-    else:
-        # Series input - scalar operations
-        if std_returns == 0:
-            return _np.nan
-
-        cvar_val = cvar(dd)
-        ulcer_val = ulcer_index(returns)
-
-        # Handle cases where these might return Series/array
-        if hasattr(cvar_val, '__len__') and len(cvar_val) == 1:
-            cvar_val = float(cvar_val.iloc[0] if hasattr(cvar_val, 'iloc') else cvar_val[0])
-        if hasattr(ulcer_val, '__len__') and len(ulcer_val) == 1:
-            ulcer_val = float(ulcer_val.iloc[0] if hasattr(ulcer_val, 'iloc') else ulcer_val[0])
-
-        pitfall = -cvar_val / std_returns
-        denominator = ulcer_val * pitfall
-
-        if denominator == 0:
-            return _np.nan
-        return (returns.sum() - rf) / denominator
+    pass
 
 
 def risk_of_ruin(returns, prepare_returns=True):
@@ -1832,14 +1318,7 @@ def risk_of_ruin(returns, prepare_returns=True):
         >>> ror_value = risk_of_ruin(returns)
         >>> print(f"Risk of ruin: {ror_value:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate win rate
-    wins = win_rate(returns)
-
-    # Calculate risk of ruin using gambler's ruin formula
-    return ((1 - wins) / (1 + wins)) ** len(returns)
+    pass
 
 
 def ror(returns):
@@ -1855,7 +1334,7 @@ def ror(returns):
     Returns:
         float: Risk of ruin probability (0-1 scale)
     """
-    return risk_of_ruin(returns)
+    pass
 
 
 def value_at_risk(
@@ -1884,19 +1363,7 @@ def value_at_risk(
         >>> var_value = value_at_risk(returns, confidence=0.95)
         >>> print(f"95% VaR: {var_value:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate mean and adjust volatility
-    mu = returns.mean()
-    sigma *= returns.std()
-
-    # Convert percentage confidence to decimal if needed
-    if confidence > 1:
-        confidence = confidence / 100
-
-    # Calculate VaR using normal distribution inverse CDF
-    return _norm.ppf(1 - confidence, mu, sigma)
+    pass
 
 
 def var(returns, sigma=1, confidence=0.95, prepare_returns=True):
@@ -1915,7 +1382,7 @@ def var(returns, sigma=1, confidence=0.95, prepare_returns=True):
     Returns:
         float: Value at Risk (negative value representing loss)
     """
-    return value_at_risk(returns, sigma, confidence, prepare_returns)
+    pass
 
 
 def conditional_value_at_risk(
@@ -1945,27 +1412,7 @@ def conditional_value_at_risk(
         >>> cvar_value = conditional_value_at_risk(returns, confidence=0.95)
         >>> print(f"95% CVaR: {cvar_value:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Handle both Series and DataFrame inputs
-    if isinstance(returns, _pd.DataFrame):
-        # For DataFrame, calculate CVaR for each column separately
-        result = {}
-        for col in returns.columns:
-            col_returns = returns[col]
-            # Calculate VaR for this specific column
-            col_var = value_at_risk(col_returns, sigma, confidence, prepare_returns=False)
-            below_var = col_returns[col_returns < col_var]
-            c_var_col = below_var.mean() if len(below_var) > 0 else _np.nan
-            result[col] = c_var_col if not _np.isnan(c_var_col) else col_var
-        return _pd.Series(result)
-    else:
-        # For Series, calculate VaR threshold
-        var = value_at_risk(returns, sigma, confidence)
-        c_var = returns[returns < var].values.mean()
-        # Return CVaR if valid, otherwise return VaR
-        return c_var if ~_np.isnan(c_var) else var
+    pass
 
 
 def cvar(returns, sigma=1, confidence=0.95, prepare_returns=True):
@@ -1984,7 +1431,7 @@ def cvar(returns, sigma=1, confidence=0.95, prepare_returns=True):
     Returns:
         float: Conditional Value at Risk
     """
-    return conditional_value_at_risk(returns, sigma, confidence, prepare_returns)
+    pass
 
 
 def expected_shortfall(returns, sigma=1, confidence=0.95):
@@ -2002,7 +1449,7 @@ def expected_shortfall(returns, sigma=1, confidence=0.95):
     Returns:
         float: Expected Shortfall
     """
-    return conditional_value_at_risk(returns, sigma, confidence)
+    pass
 
 
 def tail_ratio(returns, cutoff=0.95, prepare_returns=True):
@@ -2026,29 +1473,7 @@ def tail_ratio(returns, cutoff=0.95, prepare_returns=True):
         >>> tail_r = tail_ratio(returns)
         >>> print(f"Tail ratio: {tail_r:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate ratio of right tail to left tail
-    upper_quantile = returns.quantile(cutoff)
-    lower_quantile = returns.quantile(1 - cutoff)
-    
-    # Handle edge cases: NaN values or zero denominator
-    # Check if result is a Series (DataFrame input) or scalar (Series input)
-    if isinstance(upper_quantile, _pd.Series):
-        # Handle DataFrame input - apply element-wise
-        result = _pd.Series(index=upper_quantile.index, dtype=float)
-        for col in upper_quantile.index:
-            if _pd.isna(upper_quantile[col]) or _pd.isna(lower_quantile[col]) or lower_quantile[col] == 0:
-                result[col] = _np.nan
-            else:
-                result[col] = abs(upper_quantile[col] / lower_quantile[col])
-        return result
-    else:
-        # Handle Series input - scalar values
-        if _pd.isna(upper_quantile) or _pd.isna(lower_quantile) or lower_quantile == 0:
-            return _np.nan
-        return abs(upper_quantile / lower_quantile)
+    pass
 
 
 def payoff_ratio(returns, prepare_returns=True):
@@ -2071,23 +1496,7 @@ def payoff_ratio(returns, prepare_returns=True):
         >>> payoff_r = payoff_ratio(returns)
         >>> print(f"Payoff ratio: {payoff_r:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate ratio of average win to absolute average loss
-    avg_loss_val = avg_loss(returns)
-    avg_win_val = avg_win(returns)
-    
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(avg_loss_val, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        # Use abs() before replace to handle negative values properly
-        return avg_win_val / abs(avg_loss_val).replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if avg_loss_val == 0:
-            return _np.nan
-        return avg_win_val / abs(avg_loss_val)
+    pass
 
 
 def win_loss_ratio(returns, prepare_returns=True):
@@ -2104,7 +1513,7 @@ def win_loss_ratio(returns, prepare_returns=True):
     Returns:
         float: Win-loss ratio
     """
-    return payoff_ratio(returns, prepare_returns)
+    pass
 
 
 def profit_ratio(returns, prepare_returns=True):
@@ -2126,36 +1535,7 @@ def profit_ratio(returns, prepare_returns=True):
         >>> profit_r = profit_ratio(returns)
         >>> print(f"Profit ratio: {profit_r:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    def _profit_ratio(ret):
-        # Separate wins and losses
-        wins = ret[ret >= 0]
-        loss = ret[ret < 0]
-
-        # Handle edge cases
-        win_count = len(wins)
-        loss_count = len(loss)
-
-        if win_count == 0:
-            return 0.0
-        if loss_count == 0:
-            return _np.nan
-
-        # Calculate win and loss ratios
-        win_ratio = abs(wins.mean() / win_count) if win_count > 0 else 0
-        loss_ratio = abs(loss.mean() / loss_count) if loss_count > 0 else 0
-
-        if loss_ratio == 0:
-            return _np.nan
-        return win_ratio / loss_ratio
-
-    # Handle DataFrame by applying to each column
-    if isinstance(returns, _pd.DataFrame):
-        return returns.apply(_profit_ratio)
-
-    return _profit_ratio(returns)
+    pass
 
 
 def profit_factor(returns, prepare_returns=True):
@@ -2178,24 +1558,7 @@ def profit_factor(returns, prepare_returns=True):
         >>> pf = profit_factor(returns)
         >>> print(f"Profit factor: {pf:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate total wins and losses
-    wins_sum = returns[returns >= 0].sum()
-    losses_sum = abs(returns[returns < 0].sum())
-
-    # Handle both Series and scalar cases
-    if isinstance(losses_sum, _pd.Series):
-        result = wins_sum / losses_sum
-        # Replace infinite values with 0
-        result = result.replace([_np.inf, -_np.inf], 0)
-        return result
-    else:
-        # Handle division by zero case
-        if losses_sum == 0:
-            return 0.0 if wins_sum == 0 else float('inf')
-        return wins_sum / losses_sum
+    pass
 
 
 def cpc_index(returns, prepare_returns=True):
@@ -2218,11 +1581,7 @@ def cpc_index(returns, prepare_returns=True):
         >>> cpc = cpc_index(returns)
         >>> print(f"CPC Index: {cpc:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate composite metric
-    return profit_factor(returns) * win_rate(returns) * win_loss_ratio(returns)
+    pass
 
 
 def common_sense_ratio(returns, prepare_returns=True):
@@ -2244,11 +1603,7 @@ def common_sense_ratio(returns, prepare_returns=True):
         >>> csr = common_sense_ratio(returns)
         >>> print(f"Common Sense Ratio: {csr:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate composite metric
-    return profit_factor(returns) * tail_ratio(returns)
+    pass
 
 
 def outlier_win_ratio(returns, quantile=0.99, prepare_returns=True):
@@ -2272,22 +1627,7 @@ def outlier_win_ratio(returns, quantile=0.99, prepare_returns=True):
         >>> outlier_win_r = outlier_win_ratio(returns)
         >>> print(f"Outlier win ratio: {outlier_win_r:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate ratio of high quantile to mean positive return
-    positive_mean = returns[returns >= 0].mean()
-    quantile_val = returns.quantile(quantile)  # Series for DataFrame, scalar for Series
-
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(positive_mean, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return quantile_val / positive_mean.replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if _pd.isna(positive_mean) or positive_mean == 0:
-            return _np.nan
-        return quantile_val / positive_mean
+    pass
 
 
 def outlier_loss_ratio(returns, quantile=0.01, prepare_returns=True):
@@ -2311,22 +1651,7 @@ def outlier_loss_ratio(returns, quantile=0.01, prepare_returns=True):
         >>> outlier_loss_r = outlier_loss_ratio(returns)
         >>> print(f"Outlier loss ratio: {outlier_loss_r:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate ratio of low quantile to mean negative return
-    negative_mean = returns[returns < 0].mean()
-    quantile_val = returns.quantile(quantile)  # Series for DataFrame, scalar for Series
-
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(negative_mean, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return quantile_val / negative_mean.replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if _pd.isna(negative_mean) or negative_mean == 0:
-            return _np.nan
-        return quantile_val / negative_mean
+    pass
 
 
 def recovery_factor(returns, rf=0.0, prepare_returns=True):
@@ -2350,24 +1675,7 @@ def recovery_factor(returns, rf=0.0, prepare_returns=True):
         >>> rf_value = recovery_factor(returns)
         >>> print(f"Recovery factor: {rf_value:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate total excess returns
-    total_returns = returns.sum() - rf
-
-    # Calculate maximum drawdown
-    max_dd = max_drawdown(returns)
-
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(max_dd, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return abs(total_returns) / abs(max_dd).replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if max_dd == 0:
-            return _np.nan
-        return abs(total_returns) / abs(max_dd)
+    pass
 
 
 def risk_return_ratio(returns, prepare_returns=True):
@@ -2389,21 +1697,7 @@ def risk_return_ratio(returns, prepare_returns=True):
         >>> rrr = risk_return_ratio(returns)
         >>> print(f"Risk-return ratio: {rrr:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Calculate mean return divided by standard deviation
-    std = returns.std()
-    
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(std, _pd.Series):
-        # DataFrame input - element-wise division with zero protection
-        return returns.mean() / std.replace(0, _np.nan)
-    else:
-        # Series input - scalar division
-        if std == 0:
-            return _np.nan
-        return returns.mean() / std
+    pass
 
 
 def _get_baseline_value(prices):
@@ -2419,33 +1713,7 @@ def _get_baseline_value(prices):
     Returns:
         float: Baseline value for drawdown calculations
     """
-    if len(prices) == 0:
-        return 1.0
-
-    # Handle both Series and DataFrame cases
-    if isinstance(prices, _pd.DataFrame):
-        # If prices is a DataFrame, ensure it has at least one column
-        if prices.shape[1] == 0:
-            return 1.0  # Default baseline for empty DataFrame with no columns
-        # Get the first value of the first column
-        first_price = prices.iat[0, 0]
-    else:
-        # If prices is a Series, get the first value directly
-        first_price = prices.iloc[0]
-
-    # If the first price is much larger than 1, it's likely from to_prices conversion
-    # The to_prices function uses base * (1 + compsum), so we determine the appropriate baseline
-    if first_price > 1000:
-        # This suggests it came from to_prices with a large base (default 1e5)
-        # However, we should use a more reasonable baseline for drawdown calculations
-        # We'll use the same scale as the prices but represent the "no loss" baseline
-        return 1e5
-    elif first_price > 10:
-        # Smaller base value scale
-        return 100.0
-    else:
-        # Normal price scale, use 1.0 as baseline
-        return 1.0
+    pass
 
 
 def max_drawdown(prices: Returns) -> float:
@@ -2467,33 +1735,7 @@ def max_drawdown(prices: Returns) -> float:
         >>> max_dd = max_drawdown(prices)
         >>> print(f"Maximum drawdown: {max_dd:.4f}")
     """
-    validate_input(prices)
-
-    # Prepare prices (convert from returns if needed)
-    prices = _utils._prepare_prices(prices)
-
-    if len(prices) == 0:
-        return 0.0
-
-    # Handle edge case: if first value represents a loss from baseline
-    # Add a phantom baseline value to ensure proper drawdown calculation
-    try:
-        time_delta = prices.index.freq or _pd.Timedelta(days=1)
-    except Exception:
-        time_delta = _pd.Timedelta(days=1)
-
-    phantom_date = prices.index[0] - time_delta
-
-    # Determine appropriate baseline value
-    baseline_value = _get_baseline_value(prices)
-
-    # Create extended series with phantom baseline
-    extended_prices = prices.copy()
-    extended_prices.loc[phantom_date] = baseline_value
-    extended_prices = extended_prices.sort_index()
-
-    # Calculate drawdown with phantom baseline
-    return (extended_prices / extended_prices.expanding(min_periods=0).max()).min() - 1
+    pass
 
 
 def to_drawdown_series(returns):
@@ -2515,39 +1757,7 @@ def to_drawdown_series(returns):
         >>> dd_series = to_drawdown_series(returns)
         >>> print(dd_series)
     """
-    validate_input(returns)
-
-    # Convert returns to prices
-    prices = _utils._prepare_prices(returns)
-
-    if len(prices) == 0:
-        return _pd.Series([], dtype=float, index=returns.index)
-
-    # Handle edge case: if first value represents a loss from baseline
-    # Add a phantom baseline value to ensure proper drawdown calculation
-    try:
-        time_delta = prices.index.freq or _pd.Timedelta(days=1)
-    except Exception:
-        time_delta = _pd.Timedelta(days=1)
-
-    phantom_date = prices.index[0] - time_delta
-
-    # Determine appropriate baseline value
-    baseline_value = _get_baseline_value(prices)
-
-    # Create extended series with phantom baseline
-    extended_prices = prices.copy()
-    extended_prices.loc[phantom_date] = baseline_value
-    extended_prices = extended_prices.sort_index()
-
-    # Calculate drawdown series with phantom baseline
-    dd = extended_prices / _np.maximum.accumulate(extended_prices) - 1.0
-
-    # Remove phantom point and return original time series
-    dd = dd.drop(phantom_date)
-
-    # Clean up infinite and zero values
-    return dd.replace([_np.inf, -_np.inf, -0], 0)  # type: ignore[attr-defined]
+    pass
 
 
 def kelly_criterion(returns, prepare_returns=True):
@@ -2556,23 +1766,7 @@ def kelly_criterion(returns, prepare_returns=True):
     should be allocated to the given strategy, based on the
     Kelly Criterion (http://en.wikipedia.org/wiki/Kelly_criterion)
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-    win_loss_ratio = payoff_ratio(returns)
-    win_prob = win_rate(returns)
-    lose_prob = 1 - win_prob
-
-    # Handle both Series (DataFrame input) and scalar (Series input) cases
-    if isinstance(win_loss_ratio, _pd.Series):
-        # DataFrame input - element-wise operations with zero/nan protection
-        # Replace 0 and NaN values with NaN to avoid division issues
-        win_loss_ratio_safe = win_loss_ratio.replace(0, _np.nan)
-        return ((win_loss_ratio_safe * win_prob) - lose_prob) / win_loss_ratio_safe
-    else:
-        # Series input - scalar operations
-        if win_loss_ratio == 0 or _pd.isna(win_loss_ratio):
-            return _np.nan
-        return ((win_loss_ratio * win_prob) - lose_prob) / win_loss_ratio
+    pass
 
 
 # ==== VS. BENCHMARK ====
@@ -2600,19 +1794,7 @@ def r_squared(returns, benchmark, prepare_returns=True):
         >>> r_sq = r_squared(returns, benchmark)
         >>> print(f"R-squared: {r_sq:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Prepare benchmark to match returns index
-    benchmark = _utils._prepare_benchmark(benchmark, returns.index)
-
-    # Perform linear regression and extract correlation coefficient
-    _, _, r_val, _, _ = _linregress(
-        returns, _utils._prepare_benchmark(benchmark, returns.index)
-    )
-
-    # Square the correlation coefficient to get R-squared
-    return r_val**2
+    pass
 
 
 def r2(returns, benchmark):
@@ -2629,7 +1811,7 @@ def r2(returns, benchmark):
     Returns:
         float: R-squared value (0-1 scale)
     """
-    return r_squared(returns, benchmark)
+    pass
 
 
 def information_ratio(returns, benchmark, prepare_returns=True):
@@ -2655,22 +1837,7 @@ def information_ratio(returns, benchmark, prepare_returns=True):
         >>> info_ratio = information_ratio(returns, benchmark)
         >>> print(f"Information Ratio: {info_ratio:.4f}")
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Prepare benchmark to match returns index
-    benchmark = _utils._prepare_benchmark(benchmark, returns.index)
-
-    # Calculate active returns (returns - benchmark)
-    diff_rets = returns - _utils._prepare_benchmark(benchmark, returns.index)
-
-    # Calculate tracking error (standard deviation of active returns)
-    std = diff_rets.std()
-
-    # Return Information Ratio (active return / tracking error)
-    if std != 0:
-        return diff_rets.mean() / diff_rets.std()
-    return 0
+    pass
 
 
 def greeks(returns, benchmark, periods=252.0, prepare_returns=True):
@@ -2697,35 +1864,7 @@ def greeks(returns, benchmark, periods=252.0, prepare_returns=True):
         >>> print(f"Alpha: {portfolio_greeks['alpha']:.4f}")
         >>> print(f"Beta: {portfolio_greeks['beta']:.4f}")
     """
-    # Data preparation
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-    benchmark = _utils._prepare_benchmark(benchmark, returns.index)
-    # ----------------------------
-
-    # Calculate covariance matrix between returns and benchmark
-    matrix = _np.cov(returns, benchmark)
-
-    # Calculate beta (sensitivity to benchmark movements)
-    if matrix[1, 1] == 0:
-        beta = _np.nan
-    else:
-        beta = matrix[0, 1] / matrix[1, 1]
-
-    # Calculate alpha (excess return after adjusting for beta)
-    alpha = returns.mean() - beta * benchmark.mean()
-
-    # Annualize alpha
-    alpha = alpha * periods
-
-    # Return results as Series
-    return _pd.Series(
-        {
-            "beta": beta,
-            "alpha": alpha,
-            # "vol": _np.sqrt(matrix[0, 0]) * _np.sqrt(periods)
-        }
-    ).fillna(0)
+    pass
 
 
 def rolling_greeks(returns, benchmark, periods=252, prepare_returns=True):
@@ -2751,32 +1890,7 @@ def rolling_greeks(returns, benchmark, periods=252, prepare_returns=True):
         >>> rolling_greeks_df = rolling_greeks(returns, benchmark, periods=3)
         >>> print(rolling_greeks_df)
     """
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Create combined DataFrame for rolling calculations
-    df = _pd.DataFrame(
-        data={
-            "returns": returns,
-            "benchmark": _utils._prepare_benchmark(benchmark, returns.index),
-        }
-    )
-
-    # Fill NaN values with 0 for calculation stability
-    df = df.fillna(0)
-
-    # Calculate rolling correlation and standard deviations
-    corr = df.rolling(int(periods)).corr().unstack()["returns"]["benchmark"]
-    std = df.rolling(int(periods)).std()
-
-    # Calculate rolling beta (protect against division by zero)
-    beta = corr * std["returns"] / std["benchmark"].replace(0, _np.nan)
-
-    # Calculate rolling alpha (not annualized for rolling version)
-    alpha = df["returns"].mean() - beta * df["benchmark"].mean()
-
-    # Return DataFrame with rolling Greeks
-    return _pd.DataFrame(index=returns.index, data={"beta": beta, "alpha": alpha})
+    pass
 
 
 def compare(
@@ -2815,89 +1929,7 @@ def compare(
         >>> comparison = compare(returns, benchmark)
         >>> print(comparison)
     """
-    # Normalize timezone for returns to ensure consistent comparisons
-    # Convert to UTC if timezone-aware, then make naive
-    # This must happen before prepare_returns to avoid issues
-    if hasattr(returns.index, 'tz') and returns.index.tz is not None:
-        returns = returns.tz_convert('UTC').tz_localize(None)
-    
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Normalize benchmark timezone first if it's not a string
-    if benchmark is not None and not isinstance(benchmark, str):
-        if hasattr(benchmark.index if isinstance(benchmark, _pd.Series) else benchmark[benchmark.columns[0]].index, 'tz'):
-            if isinstance(benchmark, _pd.Series) and benchmark.index.tz is not None:
-                benchmark = benchmark.tz_convert('UTC').tz_localize(None)
-            elif isinstance(benchmark, _pd.DataFrame) and benchmark[benchmark.columns[0]].index.tz is not None:
-                for col in benchmark.columns:
-                    benchmark[col] = benchmark[col].tz_convert('UTC').tz_localize(None)
-    
-    # Store original benchmark for proper aggregation
-    # This preserves returns that may fall on non-trading days
-    if isinstance(benchmark, str):
-        benchmark_original = _utils.download_returns(benchmark)
-    elif isinstance(benchmark, _pd.DataFrame):
-        benchmark_original = benchmark[benchmark.columns[0]].copy()
-    else:
-        benchmark_original = benchmark.copy() if benchmark is not None else None
-    
-    # Normalize timezone for benchmark_original as well (in case it was downloaded)
-    if benchmark_original is not None and hasattr(benchmark_original.index, 'tz') and benchmark_original.index.tz is not None:
-        benchmark_original = benchmark_original.tz_convert('UTC').tz_localize(None)
-    
-    # Prepare benchmark to match returns index for other calculations
-    benchmark = _utils._prepare_benchmark(benchmark, returns.index)
-
-    # Handle Series input
-    if isinstance(returns, _pd.Series):
-        # Aggregate returns and use original benchmark for aggregation
-        # This ensures we don't lose benchmark returns on non-trading days
-        if benchmark_original is not None:
-            benchmark_agg = _utils.aggregate_returns(benchmark_original, aggregate, compounded) * 100
-        else:
-            benchmark_agg = _utils.aggregate_returns(benchmark, aggregate, compounded) * 100
-        returns_agg = _utils.aggregate_returns(returns, aggregate, compounded) * 100
-
-        # Create comparison DataFrame
-        data = _pd.DataFrame(
-            data={
-                "Benchmark": benchmark_agg,
-                "Returns": returns_agg,
-            }
-        )
-
-        # Calculate performance multiplier and win/loss indicator
-        # Protect against division by zero in benchmark
-        data["Multiplier"] = data["Returns"] / data["Benchmark"].replace(0, _np.nan)
-        data["Won"] = _np.where(data["Returns"] >= data["Benchmark"], "+", "-")
-
-    # Handle DataFrame input (multiple strategies)
-    elif isinstance(returns, _pd.DataFrame):
-        # Aggregate benchmark using original data to preserve non-trading day returns
-        if benchmark_original is not None:
-            bench = {
-                "Benchmark": _utils.aggregate_returns(benchmark_original, aggregate, compounded) * 100
-            }
-        else:
-            bench = {
-                "Benchmark": _utils.aggregate_returns(benchmark, aggregate, compounded) * 100
-            }
-
-        # Aggregate each strategy column
-        strategy = {
-            "Returns_" + str(i): _utils.aggregate_returns(returns[col], aggregate, compounded) * 100
-            for i, col in enumerate(returns.columns)
-        }
-
-        # Combine into single DataFrame
-        data = _pd.DataFrame(data={**bench, **strategy})
-
-    # Apply rounding if specified
-    if round_vals is not None:
-        return _np.round(data, round_vals)
-
-    return data
+    pass
 
 
 def monthly_returns(returns, eoy=True, compounded=True, prepare_returns=True):
@@ -2925,68 +1957,7 @@ def monthly_returns(returns, eoy=True, compounded=True, prepare_returns=True):
         >>> monthly_rets = monthly_returns(returns)
         >>> print(monthly_rets)
     """
-    # Handle DataFrame input by selecting appropriate column
-    if isinstance(returns, _pd.DataFrame):
-        warn(
-            "Pandas DataFrame was passed (Series expected). "
-            "Only first column will be used."
-        )
-        returns = returns.copy()
-        returns.columns = map(str.lower, returns.columns)
-        if len(returns.columns) > 1 and "close" in returns.columns:
-            returns = returns["close"]
-        else:
-            returns = returns[returns.columns[0]]
-
-    if prepare_returns:
-        returns = _utils._prepare_returns(returns)
-
-    # Store original returns for end-of-year calculations
-    original_returns = returns.copy()
-
-    # Group returns by month-year and aggregate
-    returns = _pd.DataFrame(
-        _utils.group_returns(returns, returns.index.strftime("%Y-%m-01"), compounded)
-    )
-
-    # Set up DataFrame structure
-    returns.columns = ["Returns"]
-    returns.index = _pd.to_datetime(returns.index)
-
-    # Extract year and month for pivot table
-    returns["Year"] = returns.index.strftime("%Y")
-    returns["Month"] = returns.index.strftime("%b")
-
-    # Create pivot table with years as rows and months as columns
-    returns = returns.pivot(index="Year", columns="Month", values="Returns").fillna(0)
-
-    # Ensure all months are present in the DataFrame
-    for month in [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ]:
-        if month not in returns.columns:
-            returns.loc[:, month] = 0
-
-    # Order columns by calendar month
-    returns = returns[
-        [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-        ]
-    ]
-
-    # Add end-of-year totals if requested
-    if eoy:
-        returns["eoy"] = _utils.group_returns(
-            original_returns, original_returns.index.year, compounded=compounded  # type: ignore
-        ).values
-
-    # Format column names to uppercase
-    returns.columns = map(lambda x: str(x).upper(), returns.columns)  # type: ignore
-    returns.index.name = None
-
-    return returns
+    pass
 
 
 def drawdown_details(drawdown):
@@ -3015,102 +1986,7 @@ def drawdown_details(drawdown):
         >>> dd_details = drawdown_details(dd_series)
         >>> print(dd_details)
     """
-
-    def _drawdown_details(drawdown):
-        """
-        Calculate drawdown details for a single drawdown series.
-
-        This internal function processes a single drawdown series to extract
-        detailed statistics about each drawdown period.
-        """
-        # Mark periods with no drawdown (drawdown = 0)
-        no_dd = drawdown == 0
-
-        # Extract drawdown start dates (first date of each drawdown period)
-        starts = ~no_dd & no_dd.shift(1)
-        starts = list(starts[starts.values].index)
-
-        # Extract drawdown end dates (last date of each drawdown period)
-        ends = no_dd & (~no_dd).shift(1)
-        ends = ends.shift(-1, fill_value=False)
-        ends = list(ends[ends.values].index)
-
-        # Return empty DataFrame if no drawdowns found
-        if not starts:
-            return _pd.DataFrame(
-                index=[],
-                columns=(
-                    "start",
-                    "valley",
-                    "end",
-                    "days",
-                    "max drawdown",
-                    "99% max drawdown",
-                ),
-            )
-
-        # Handle edge case: drawdown series begins in a drawdown
-        if ends and starts[0] > ends[0]:
-            starts.insert(0, drawdown.index[0])
-
-        # Handle edge case: series ends in a drawdown
-        if not ends or starts[-1] > ends[-1]:
-            ends.append(drawdown.index[-1])
-
-        # Build detailed statistics for each drawdown period
-        data = []
-        for i, _ in enumerate(starts):
-            # Extract drawdown for this period
-            dd = drawdown[starts[i]:ends[i]]
-
-            # Calculate 99% drawdown (excluding outliers)
-            clean_dd = -remove_outliers(-dd, 0.99)
-
-            # Compile statistics for this drawdown period
-            data.append(
-                (
-                    starts[i],                          # Start date
-                    dd.idxmin(),                       # Valley date (max drawdown)
-                    ends[i],                           # End date
-                    (ends[i] - starts[i]).days + 1,   # Duration in days
-                    dd.min() * 100,                    # Max drawdown %
-                    clean_dd.min() * 100,              # 99% max drawdown %
-                )
-            )
-
-        # Create DataFrame with results
-        df = _pd.DataFrame(
-            data=data,
-            columns=(
-                "start",
-                "valley",
-                "end",
-                "days",
-                "max drawdown",
-                "99% max drawdown",
-            ),
-        )
-
-        # Format data types
-        df["days"] = df["days"].astype(int)
-        df["max drawdown"] = df["max drawdown"].astype(float)
-        df["99% max drawdown"] = df["99% max drawdown"].astype(float)
-
-        # Format dates as strings
-        df["start"] = df["start"].dt.strftime("%Y-%m-%d")
-        df["end"] = df["end"].dt.strftime("%Y-%m-%d")
-        df["valley"] = df["valley"].dt.strftime("%Y-%m-%d")
-
-        return df
-
-    # Handle DataFrame input by processing each column separately
-    if isinstance(drawdown, _pd.DataFrame):
-        _dfs = {}
-        for col in drawdown.columns:
-            _dfs[col] = _drawdown_details(drawdown[col])
-        return safe_concat(_dfs, axis=1)
-
-    return _drawdown_details(drawdown)
+    pass
 
 
 # ======== MONTE CARLO ========
@@ -3152,22 +2028,7 @@ def montecarlo(returns, sims=1000, bust=None, goal=None, seed=None):
         >>> print(f"Goal probability: {mc.goal_probability:.1%}")
         >>> mc.plot()
     """
-    from ._montecarlo import run_montecarlo
-
-    # Validate and prepare returns
-    validate_input(returns)
-    returns = _utils._prepare_returns(returns)
-
-    # Handle DataFrame by processing first column (or extend for multi-column)
-    if isinstance(returns, _pd.DataFrame):
-        if returns.shape[1] == 1:
-            returns = returns.iloc[:, 0]
-        else:
-            # For multi-column DataFrame, run on first column
-            # Future: could return dict of MonteCarloResults
-            returns = returns.iloc[:, 0]
-
-    return run_montecarlo(returns, sims=sims, bust=bust, goal=goal, seed=seed)
+    pass
 
 
 def montecarlo_sharpe(returns, sims=1000, rf=0, periods=252, seed=None):
@@ -3195,37 +2056,7 @@ def montecarlo_sharpe(returns, sims=1000, rf=0, periods=252, seed=None):
         >>> print(f"Sharpe range: {sharpe_dist['percentile_5']:.2f} to "
         ...       f"{sharpe_dist['percentile_95']:.2f}")
     """
-    from ._montecarlo import run_montecarlo
-
-    validate_input(returns)
-    returns = _utils._prepare_returns(returns)
-
-    if isinstance(returns, _pd.DataFrame):
-        returns = returns.iloc[:, 0]
-
-    mc = run_montecarlo(returns, sims=sims, seed=seed)
-
-    # Calculate Sharpe for each simulation path
-    sharpe_values = []
-    for col in mc.data.columns:
-        # Convert cumulative returns back to simple returns
-        cumret = mc.data[col] + 1
-        sim_returns = cumret.pct_change().dropna()
-        if len(sim_returns) > 0 and sim_returns.std() > 0:
-            excess = sim_returns.mean() - rf / periods
-            sharpe_val = excess / sim_returns.std() * _np.sqrt(periods)
-            sharpe_values.append(sharpe_val)
-
-    sharpe_series = _pd.Series(sharpe_values)
-    return {
-        "min": sharpe_series.min(),
-        "max": sharpe_series.max(),
-        "mean": sharpe_series.mean(),
-        "median": sharpe_series.median(),
-        "std": sharpe_series.std(),
-        "percentile_5": sharpe_series.quantile(0.05),
-        "percentile_95": sharpe_series.quantile(0.95),
-    }
+    pass
 
 
 def montecarlo_drawdown(returns, sims=1000, seed=None):
@@ -3249,8 +2080,7 @@ def montecarlo_drawdown(returns, sims=1000, seed=None):
         >>> print(f"Expected max drawdown: {dd_dist['mean']:.1%}")
         >>> print(f"Worst case (5th pct): {dd_dist['percentile_5']:.1%}")
     """
-    mc = montecarlo(returns, sims=sims, seed=seed)
-    return mc.maxdd
+    pass
 
 
 def montecarlo_cagr(returns, sims=1000, seed=None):
@@ -3273,35 +2103,4 @@ def montecarlo_cagr(returns, sims=1000, seed=None):
         >>> cagr_dist = qs.stats.montecarlo_cagr(returns, sims=1000)
         >>> print(f"Expected CAGR: {cagr_dist['mean']:.1%}")
     """
-    from ._montecarlo import run_montecarlo
-
-    validate_input(returns)
-    returns = _utils._prepare_returns(returns)
-
-    if isinstance(returns, _pd.DataFrame):
-        returns = returns.iloc[:, 0]
-
-    mc = run_montecarlo(returns, sims=sims, seed=seed)
-
-    # Calculate CAGR for each simulation path
-    n_periods = len(mc.data)
-    years = n_periods / 252  # Assume daily data
-
-    cagr_values = []
-    for col in mc.data.columns:
-        terminal = mc.data[col].iloc[-1]
-        # CAGR = (1 + total_return)^(1/years) - 1
-        if terminal > -1:  # Avoid invalid values
-            cagr_val = (1 + terminal) ** (1 / years) - 1
-            cagr_values.append(cagr_val)
-
-    cagr_series = _pd.Series(cagr_values)
-    return {
-        "min": cagr_series.min(),
-        "max": cagr_series.max(),
-        "mean": cagr_series.mean(),
-        "median": cagr_series.median(),
-        "std": cagr_series.std(),
-        "percentile_5": cagr_series.quantile(0.05),
-        "percentile_95": cagr_series.quantile(0.95),
-    }
+    pass
